@@ -1,7 +1,7 @@
 //! Request traffic. Mostly short gaps; occasionally a gap of two to three minutes, which is
 //! what lets a scale-to-zero host go cold without any injected fault.
 
-use shoke_core::Rng;
+use crate::rng::Rng;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Request {
@@ -66,7 +66,7 @@ fn fresh(rng: &mut Rng) -> String {
 pub fn generate(rng: &mut Rng, n: usize) -> Vec<Request> {
     let mut out: Vec<Request> = Vec::with_capacity(n);
     let mut t = 500u64;
-    for i in 0..n {
+    for i in 1..=n {
         let text = if !out.is_empty() && rng.chance(1, 4) {
             let previous = rng.pick(&out).text.clone();
             vary(rng, &previous)
@@ -74,7 +74,7 @@ pub fn generate(rng: &mut Rng, n: usize) -> Vec<Request> {
             fresh(rng)
         };
         out.push(Request {
-            id: format!("r{}", i + 1),
+            id: format!("r{i}"),
             at: t,
             text,
         });
@@ -96,8 +96,7 @@ mod tests {
     #[test]
     fn deterministic_ordered_and_sized() {
         let a = generate(&mut Rng::new(9), 50);
-        let b = generate(&mut Rng::new(9), 50);
-        assert_eq!(a, b);
+        assert_eq!(a, generate(&mut Rng::new(9), 50));
         assert_eq!(a.len(), 50);
         assert!(a.windows(2).all(|w| w[0].at < w[1].at));
         assert_eq!(a[0].id, "r1");

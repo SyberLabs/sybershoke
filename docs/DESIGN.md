@@ -16,7 +16,7 @@ A model never grades correctness. Deterministic checkers do.
 
 1. **Jev/Kev as the system under test.** A fault proxy sits between the Worker and the model
    host. It injects error statuses, slowness, cold starts, truncated answers and out-of-menu
-   answers. This is what `shoke-jev` models today.
+   answers. This is what `src/sim.rs` models today.
 2. **Jev/Kev as the Planner and Verifier inside Fanout.** Kill a worker mid-run with a Jev plan and
    again with a Kev plan, and check nothing is lost or accepted twice (I6). Not built.
 3. **Kev as a fault scheduler.** A stretch goal that earns its place only if it finds bugs faster
@@ -69,7 +69,7 @@ Events the Jev/Kev invariants read:
   Conflicting words ("fast" and "slow", "loud" and "quiet") produce no expectation rather than a
   wrong one.
 - **The model and I4 share those rules, so I4 cannot grade the rules themselves.** A hand-labelled
-  phrase table (`crates/shoke-jev/golden/phrases.tsv`) is the independent oracle. The checker may
+  phrase table (`tests/golden/phrases.tsv`) is the independent oracle. The checker may
   never demand more than it, and the correct pipeline must satisfy it.
 - **I7 is a policy, not a defect.** Without a preset floor a failed request ends in a visible error,
   which is correct behaviour under I2. I7 asks for more, and is switched on with `--require-floor`.
@@ -87,7 +87,7 @@ The phases follow the Fanout rule that each must pass its exit test before the n
 
 | Phase | Build | Exit test | State |
 |-------|-------|-----------|-------|
-| 1 | Core, history format, checkers | I1 to I5 each catch a hand-written violation | Done: `crates/shoke-jev/golden` |
+| 1 | Core, history format, checkers | I1 to I5 each catch a hand-written violation | Done: `tests/golden` |
 | 2 | Fault proxy for the RISE Worker, against recorded fixtures | Finds the keyword misfire and the missing fallback with a replayable seed | Passes against RISE `082b3fa`: `adapters/rise-worker/check.sh` |
 | 3 | Kev adapter | Zero-shot Kev against Jev on the 39-case eval, under faults | Deferred by the owner: recording Kev's answers needs a Modal GPU deployment (RISE's Deploy Kev workflow), not authorized yet |
 | 4 | Fanout integration | Kill a worker under both planners; zero lost, zero double-accepted | Dropped for now by the owner |

@@ -12,7 +12,7 @@ fn shoke(args: &[&str]) -> Output {
 
 fn golden(name: &str) -> String {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../shoke-jev/golden")
+        .join("tests/golden")
         .join(name)
         .to_string_lossy()
         .into_owned()

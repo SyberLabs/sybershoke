@@ -1,5 +1,4 @@
 /target
 *.hist
-!crates/shoke-jev/golden/*.hist
+!tests/golden/*.hist
 !redteam/histories/*.hist
-/redteam/target
