@@ -49,23 +49,20 @@ class Rng {
 }
 if (new Rng(0).next() !== 0xE220A8397B1DCDAFn) throw new Error('SplitMix64 does not match the Rust Rng');
 
+// Flag -> option name and how its value is read. `--no-key` is the only flag without a value.
+const FLAGS = { '--rise': ['rise', String], '--out': ['out', String], '--seed': ['seed', BigInt],
+  '--fault-rate': ['faultRate', Number], '--mix': ['mix', String], '--schema': ['schema', Number],
+  '--turns': ['turns', Number] };
+
 function args(argv) {
   const o = { seed: 0, faultRate: 0, mix: 'all', schema: 3, key: true, turns: 2 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    const value = () => {
-      if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
-      return argv[++i];
-    };
-    if (a === '--rise') o.rise = value();
-    else if (a === '--out') o.out = value();
-    else if (a === '--seed') o.seed = BigInt(value());
-    else if (a === '--fault-rate') o.faultRate = Number(value());
-    else if (a === '--mix') o.mix = value();
-    else if (a === '--schema') o.schema = Number(value());
-    else if (a === '--no-key') o.key = false;
-    else if (a === '--turns') o.turns = Number(value());
-    else throw new Error(`unknown argument ${a}`);
+    if (a === '--no-key') { o.key = false; continue; }
+    if (!Object.hasOwn(FLAGS, a)) throw new Error(`unknown argument ${a}`);
+    if (i + 1 >= argv.length) throw new Error(`${a} needs a value`);
+    const [name, read] = FLAGS[a];
+    o[name] = read(argv[++i]);
   }
   if (!o.rise || !o.out) throw new Error('--rise PATH and --out FILE are required');
   if (!(o.faultRate >= 0 && o.faultRate <= 100)) throw new Error('--fault-rate is a percentage');
