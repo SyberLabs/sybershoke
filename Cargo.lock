@@ -3,20 +3,5 @@
 version = 4
 
 [[package]]
-name = "shoke-cli"
+name = "sybershoke"
 version = "0.1.0"
-dependencies = [
- "shoke-core",
- "shoke-jev",
-]
-
-[[package]]
-name = "shoke-core"
-version = "0.1.0"
-
-[[package]]
-name = "shoke-jev"
-version = "0.1.0"
-dependencies = [
- "shoke-core",
-]

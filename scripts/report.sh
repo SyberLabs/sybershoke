@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-cargo build --release --quiet -p shoke-cli
+cargo build --release --quiet --bin shoke
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 ./target/release/shoke report > "$tmp"

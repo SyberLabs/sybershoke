@@ -14,13 +14,13 @@ Nothing here has called Jev or Kev. See [Scope](#scope).
 ## Try it
 
 ```sh
-cargo run --release -p shoke-cli -- bugs                       # the six seeded bugs
-cargo run --release -p shoke-cli -- run --seed 1 --faults 0    # a clean run: PASS
-cargo run --release -p shoke-cli -- run --seed 1 --faults 0 \
+cargo run --release -- bugs                       # the six seeded bugs
+cargo run --release -- run --seed 1 --faults 0    # a clean run: PASS
+cargo run --release -- run --seed 1 --faults 0 \
     --bug bare-keyword-override --out bug.hist                 # "drift off to sleep" gets 300 wpm
-cargo run --release -p shoke-cli -- check bug.hist             # same verdict, from the file alone
-cargo run --release -p shoke-cli -- sweep --bug retry-storm --mix http --shrink
-cargo run --release -p shoke-cli -- sweep --profile kev-cold --require-floor
+cargo run --release -- check bug.hist             # same verdict, from the file alone
+cargo run --release -- sweep --bug retry-storm --mix http --shrink
+cargo run --release -- sweep --profile kev-cold --require-floor
 ```
 
 `scripts/report.sh` regenerates [REPORT.md](REPORT.md), the full campaign. `--check` fails when the
@@ -42,10 +42,14 @@ I6 (nothing lost, nothing accepted twice) belongs to the Fanout target. See the
 
 ## How it fits together
 
+One crate, no dependencies (`src/`): the library and the `shoke` binary.
+
 ```
-shoke-core   seeded RNG, history format, invariant trait, shrinker          (no dependencies)
-shoke-jev    virtual-time model of the Jev/Kev path, fault proxy, I1-I7
-shoke-cli    the `shoke` binary: run, sweep, shrink, check, report, bugs
+rng, history, shrink     seeded RNG, the history format, the shrinker
+check                    the invariants I1-I7 as one enum, and the report
+text, provider, faults   the menu and explicit-word rules, the model host, the fault proxy
+workload, sim, campaign  traffic, the virtual-time Jev/Kev path, sweeps
+report, main.rs          REPORT.md and the `shoke` command line
 ```
 
 Running is separate from checking. A run writes a `shoke-history/v1` file; invariants read only
@@ -80,10 +84,11 @@ format ([spec](docs/DESIGN.md#history-format)) and run `shoke check FILE`.
 
 The Week 0 workspace (`shoke-core`, `shoke-sim`, `shoke`, the acceptance-key simulator) was built
 in an earlier session and was not available when this code was written. This workspace has its
-own small core with the same crate names and the `shoke-history/v1` format from the Week 1 plan.
-Before merging, reconcile the two `shoke-core` crates: the history format and the invariant trait
-are the parts that must agree. The Fanout target and I6 stay in the Week 0 simulator. Until the
-Week 0 scaffold is supplied, **this workspace is the base**.
+own small core and the `shoke-history/v1` format from the Week 1 plan.
+Before merging, reconcile the two cores: the history format and the invariants are the parts that
+must agree (this workspace keeps its core as modules of one crate; see SIMPLIFY.md). The Fanout
+target and I6 stay in the Week 0 simulator. Until the Week 0 scaffold is supplied, **this
+workspace is the base**.
 
 ## Red team
 

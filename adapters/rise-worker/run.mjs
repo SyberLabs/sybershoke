@@ -35,7 +35,7 @@ const RECORDED = {
 const MIXES = { all: ['http', 'timeout', 'truncate', 'menu'], http: ['http'], slow: ['timeout'],
   truncate: ['truncate'], menu: ['menu'] };
 
-// SplitMix64, the same algorithm and reference vector as shoke-core's Rng.
+// SplitMix64, the same algorithm and reference vector as the Rust `rng::Rng`.
 class Rng {
   constructor(seed) { this.state = BigInt.asUintN(64, BigInt(seed)); }
   next() {
@@ -47,7 +47,7 @@ class Rng {
   }
   below(n) { return n === 0 ? 0 : Number(this.next() % BigInt(n)); }
 }
-if (new Rng(0).next() !== 0xE220A8397B1DCDAFn) throw new Error('SplitMix64 does not match shoke-core');
+if (new Rng(0).next() !== 0xE220A8397B1DCDAFn) throw new Error('SplitMix64 does not match the Rust Rng');
 
 function args(argv) {
   const o = { seed: 0, faultRate: 0, mix: 'all', schema: 3, key: true, turns: 2 };

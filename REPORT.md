@@ -62,6 +62,6 @@ Seeds (of 200) on which the bug's target invariant failed, when only one class o
 
 ```sh
 scripts/report.sh --check     # fails if this file is stale
-cargo run --release -p shoke-cli -- sweep --profile kev-cold --require-floor
-cargo run --release -p shoke-cli -- sweep --bug retry-storm --mix http --shrink
+cargo run --release -- sweep --profile kev-cold --require-floor
+cargo run --release -- sweep --bug retry-storm --mix http --shrink
 ```

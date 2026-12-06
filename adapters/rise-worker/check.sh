@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 rise=${1:?usage: adapters/rise-worker/check.sh /path/to/RISE}
-cargo build --release --quiet -p shoke-cli
+cargo build --release --quiet --bin shoke
 shoke=./target/release/shoke
 run() { node adapters/rise-worker/run.mjs --rise "$rise" "$@"; }
 tmp=$(mktemp -d)

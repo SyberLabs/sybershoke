@@ -21,17 +21,17 @@ rows() {
 variant() {
   local name=$1 file=$2 from=$3 to=$4
   rm -rf "$tmp/src" && mkdir "$tmp/src"
-  cp -r "$root/Cargo.toml" "$root/Cargo.lock" "$root/crates" "$tmp/src/"
+  cp -r "$root/Cargo.toml" "$root/Cargo.lock" "$root/clippy.toml" "$root/src" "$tmp/src/"
   if [ -n "$file" ]; then
     grep -qF "$from" "$tmp/src/$file" || { echo "variant '$name': '$from' not found in $file" >&2; exit 1; }
     sed -i "s/$from/$to/" "$tmp/src/$file"
   fi
-  (cd "$tmp/src" && CARGO_TARGET_DIR="$tmp/target" cargo build --release --quiet -p shoke-cli)
+  (cd "$tmp/src" && CARGO_TARGET_DIR="$tmp/target" cargo build --release --quiet --bin shoke)
   echo "== $name"
   rows "$tmp/target/release/shoke"
 }
 
-j=crates/shoke-jev/src
+j=src
 variant "baseline" "" "" ""
 variant "idle threshold 240 s" $j/provider.rs "IDLE_COLD_MS: u64 = 120_000" "IDLE_COLD_MS: u64 = 240_000"
 variant "idle threshold 15 min" $j/provider.rs "IDLE_COLD_MS: u64 = 120_000" "IDLE_COLD_MS: u64 = 900_000"
@@ -41,5 +41,5 @@ variant "fault windows 0.25-2 s" $j/faults.rs "1000 + rng.below(15_000)" "250 + 
 variant "jev latency 2-7 s" $j/provider.rs "600 + rng.below(1900)" "2000 + rng.below(5000)"
 variant "repeats 1 in 20" $j/workload.rs "rng.chance(1, 4)" "rng.chance(1, 20)"
 variant "cold start 20 s" $j/provider.rs "COLD_START_MS: u64 = 35_000" "COLD_START_MS: u64 = 20_000"
-variant "retry cap 3" $j/sim.rs "calls < 40" "calls < 3"
-variant "books 31" $j/menu.rs "BOOKS: u32 = 15" "BOOKS: u32 = 31"
+variant "retry cap 3" $j/sim.rs "STORM_CALLS: u32 = 40" "STORM_CALLS: u32 = 3"
+variant "books 31" $j/text.rs "BOOKS: u32 = 15" "BOOKS: u32 = 31"

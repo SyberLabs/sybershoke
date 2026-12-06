@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 seeds=${1:-2000}
-cargo build --release --quiet -p shoke-cli
+cargo build --release --quiet --bin shoke
 found=0
 for profile in jev kev-warm kev-cold; do for requests in 1 5 60 400; do for faults in 0 2 10 60; do
   for mix in all http slow cold truncate menu; do
