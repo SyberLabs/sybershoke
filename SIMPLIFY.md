@@ -47,13 +47,13 @@ Decision points = sum of (CCN - 1) over `lizard -l rust -l javascript --csv .`.
 | Function | Before | After |
 |---|---:|---:|
 | `parse_opts` (CLI) | 31 | `Opts::set` 30 (flat flag table, one line per flag) |
-| `simulate` | 25 | `Run::ask` 15, `Run::request` 7 |
-| redteam `main` | 23 | 4 (one function per mode) |
+| `simulate` | 25 | `Run::ask` 15, `Run::request` 8 |
+| redteam `main` | 23 | 6 (one function per mode) |
 | `expectations` | 22 | 9 (word lists are tables) |
 | `AnswerOrVisibleError::check` | 20 | 10 + `request_end` 8 |
-| `shrink` | 18 | 4 functions, each <= 6 |
-| `History::from_text` | 16 | 6 + `parse_line` 7 |
-| adapter `args` (run.mjs) | 18 | 9 |
+| `shrink` | 18 | 5 functions, each <= 6 |
+| `History::from_text` | 16 | 7 + `parse_line` 7 |
+| adapter `args` (run.mjs) | 18 | 13 |
 | adapter `main` (run.mjs) | 26 | 26 (not touched, see below) |
 
 ## Lint rules added
