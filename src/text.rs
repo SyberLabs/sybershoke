@@ -282,14 +282,16 @@ mod tests {
 
     #[test]
     fn plans_on_and_off_the_menu() {
-        assert!(Plan {
-            wpm: 300,
-            sound: SYNTH,
-            visual: NEON,
-            book: 14
-        }
-        .problems(&WPM)
-        .is_empty());
+        assert_eq!(
+            Plan {
+                wpm: 300,
+                sound: SYNTH,
+                visual: NEON,
+                book: 14
+            }
+            .problems(&WPM),
+            Vec::<String>::new()
+        );
         assert_eq!(
             Plan {
                 wpm: 999,
@@ -334,7 +336,7 @@ mod tests {
         assert_eq!(expectations("just read, no visuals"), vec![VisualOff]);
         assert_eq!(expectations("no sound"), vec![LoudnessAtMost(0)]);
         assert_eq!(expectations("without any moving visuals"), vec![VisualOff]);
-        assert!(expectations("epic battle").is_empty());
+        assert_eq!(expectations("epic battle"), Vec::new());
     }
 
     #[test]

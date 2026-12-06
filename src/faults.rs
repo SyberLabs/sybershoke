@@ -213,7 +213,10 @@ mod tests {
         }
         assert_eq!(f.dur, MIN_DUR, "{f}");
         assert!(f.active(9999));
-        assert!(fault(0, MIN_DUR, FaultKind::Http(503)).simpler().is_empty());
+        assert_eq!(
+            fault(0, MIN_DUR, FaultKind::Http(503)).simpler(),
+            Vec::new()
+        );
     }
 
     #[test]

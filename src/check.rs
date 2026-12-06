@@ -585,7 +585,7 @@ mod tests {
     #[test]
     fn i2_accepts_a_visible_preserved_error() {
         let h = history(vec![req(0, "r1", "x"), error(8000, "r1", true)]);
-        assert!(failing(&h, false).is_empty());
+        assert_eq!(failing(&h, false), Vec::<Inv>::new());
     }
 
     #[test]
@@ -630,7 +630,7 @@ mod tests {
     #[test]
     fn i7_is_policy_and_off_by_default() {
         let h = history(vec![req(0, "r1", "x"), error(8000, "r1", true)]);
-        assert!(failing(&h, false).is_empty());
+        assert_eq!(failing(&h, false), Vec::<Inv>::new());
         assert_eq!(failing(&h, true), vec![I7]);
     }
 
@@ -677,7 +677,7 @@ mod tests {
         let mut h = history(vec![req(0, "r1", "x"), dec(500, "r1", "model", 100)]);
         assert_eq!(failing(&h, false), vec![I1], "100 is off the model's menu");
         h.add_meta("menu_wpm", "100,150,200");
-        assert!(failing(&h, false).is_empty());
+        assert_eq!(failing(&h, false), Vec::<Inv>::new());
         h.meta.retain(|(k, _)| k != "menu_wpm");
         h.add_meta("menu_wpm", "fast");
         assert_eq!(failing(&h, false), vec![I1]);
@@ -699,7 +699,7 @@ mod tests {
             resp(8001, "r1", 1),
             error(8001, "r1", true),
         ]);
-        assert!(failing(&h, false).is_empty());
+        assert_eq!(failing(&h, false), Vec::<Inv>::new());
     }
 
     #[test]
@@ -729,7 +729,7 @@ mod tests {
             dec(8500, "r1", "model", 200),
         ];
         assert_eq!(failing(&history(events.clone()), false), vec![I2]);
-        assert!(failing(&call_scoped(events), false).is_empty());
+        assert_eq!(failing(&call_scoped(events), false), Vec::<Inv>::new());
     }
 
     #[test]
@@ -770,7 +770,7 @@ mod tests {
     fn call_scope_keeps_the_other_i2_checks() {
         // A cache hit with no call has no deadline, but must still end, and after it arrived.
         let hit = call_scoped(vec![req(0, "r1", "x"), dec(60_000, "r1", "model", 200)]);
-        assert!(failing(&hit, false).is_empty());
+        assert_eq!(failing(&hit, false), Vec::<Inv>::new());
         let early = call_scoped(vec![req(500, "r1", "x"), dec(100, "r1", "model", 200)]);
         assert_eq!(failing(&early, false), vec![I2]);
         assert_eq!(

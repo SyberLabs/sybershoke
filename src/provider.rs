@@ -260,6 +260,6 @@ mod tests {
         let Answer::OutOfMenu(plan) = p.call("x", 1, &mut Rng::new(3)).answer else {
             panic!("expected an out-of-menu answer");
         };
-        assert!(!plan.problems(&WPM).is_empty());
+        assert_ne!(plan.problems(&WPM), Vec::<String>::new());
     }
 }
