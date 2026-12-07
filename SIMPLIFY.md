@@ -82,12 +82,33 @@ Decision points = sum of (CCN - 1) over `lizard -l rust -l javascript --csv .`.
 
 ## Remaining work and owner decisions
 
-- **Adapter `run.mjs` `main`** (CC 26, 89 lines) left as is: it cannot be checked here. No
-  `// @ts-check`/JSDoc pass either, for the same reason.
 - **`Opts::set`** stays at lizard CC 30: one arm per flag is already the table form.
-- Product cuts that would move toward 2x, for the owner to approve in one line each:
-  - Drop the `shoke shrink` command (`sweep --shrink` covers it): about -35 lines.
-  - Retire the phase 1 red-team probe (`examples/redteam.rs`, findings all fixed): -189 lines,
-    and REDTEAM.md's evidence commands become historical.
-  - Move the RISE adapter (`adapters/`, 400 lines of JS and shell) to the RISE repo, next to the
-    Worker it drives.
+- The three product cuts listed here in round 1 were approved and made in round 2 (below).
+
+## Round 2 (2026-12-07)
+
+The owner approved every listed cut. Branch `claude/simplify-round2` from `main` @ `03acc05`.
+
+| Cut | Code lines removed |
+|---|---:|
+| `shoke shrink` command, its `--invariant` flag and its CLI test (`sweep --shrink` still shrinks) | 31 |
+| Phase 1 red-team probe `examples/redteam.rs` | 189 |
+| RISE adapter `adapters/rise-worker/` (`run.mjs`, `check.sh`, `hooks.mjs`, stubs) | 405 |
+
+- Archive tags on `03acc05`: `archive/rise-adapter-2026-12-07` and `archive/redteam-probe-2026-12-07`.
+  This session's git proxy refused tag pushes (HTTP 403). Push them from a clone with
+  `git tag -a <tag> 03acc05 -m "<what>" && git push origin <tag>`. Restore with
+  `git checkout 03acc05 -- adapters examples/redteam.rs`.
+- Kept as evidence and data: `docs/ADAPTER-RISE.md` (now marked archived), `docs/REDTEAM.md` (probe
+  commands marked historical), `redteam/` histories, phrases, `worker-oracle.mjs`, `search.sh` and
+  `sensitivity.sh`. The scripts run on `phrases.txt` or the `shoke` binary, not on the probe.
+- The adapter was not moved into RISE. Another agent owns that repo. RISE `main` has no equivalent:
+  it retired `/api/jev-recommend` (`worker/retired-inference.mjs`). `worker/jev-recommend.mjs`, the
+  fixture `scripts/jev-eval-production-broad-baseline-2026-09-26.json` and
+  `scripts/seed-rise-sounds.sql` are all gone. Only `scripts/jev-eval-cases.json` is left. So RISE
+  would need nothing unless it brings that Worker route back.
+- Code LOC (same command): 4,650 -> 4,025 this round (1.16x); 5,257 -> 4,025 vs. the original
+  baseline (1.31x). Files counted 27 -> 21.
+- Verified: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` (Rust 1.97 and
+  1.100), `cargo test --workspace` (86 pass; 87 minus the removed shrink-command test) and
+  `scripts/report.sh --check`.

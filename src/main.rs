@@ -14,14 +14,13 @@ shoke: shock a system, then check what happened
 USAGE
   shoke run     [options]     simulate one seeded scenario, check it, exit 1 on a violation
   shoke sweep   [options]     many seeds: how often is each invariant broken
-  shoke shrink  [options]     reduce the faults of one failing seed to a minimal set
   shoke check   FILE [--require-floor] [--all]
                               check a shoke-history/v1 file written by anything
   shoke report  [--seeds N]   the full campaign as markdown (see scripts/report.sh)
   shoke bugs                  list the seeded bugs
 
 OPTIONS
-  --seed N          scenario seed (run, shrink) or first seed (sweep)      [0]
+  --seed N          scenario seed (run) or first seed (sweep)              [0]
   --seeds N         number of seeds (sweep, report)                        [200]
   --requests N      requests per scenario                                  [60]
   --faults N        injected faults per scenario                           [2]
@@ -31,7 +30,6 @@ OPTIONS
   --require-floor   also check I7: every request is answered with a plan
   --bug NAME        enable a seeded bug (repeatable; see `shoke bugs`)
   --out FILE        write the history to FILE (run)
-  --invariant ID    the invariant to shrink for (shrink)                   [first failing]
   --shrink          in sweep: also shrink the first failing seed of each invariant
   --max-runs N      shrinker budget                                        [500]
   --all             in check: print every violation, not the first five
@@ -51,7 +49,6 @@ struct Opts {
     shrink: bool,
     all: bool,
     out: Option<String>,
-    invariant: Option<Inv>,
     cfg: Config,
     positional: Vec<String>,
 }
@@ -78,7 +75,6 @@ impl Opts {
             shrink: false,
             all: false,
             out: None,
-            invariant: None,
             cfg: Config::new(Profile::Jev),
             positional: Vec::new(),
         };
@@ -112,7 +108,6 @@ impl Opts {
                     .ok_or_else(|| format!("unknown bug `{name}` (try `shoke bugs`)"))?;
                 self.cfg.bugs.insert(bug);
             }
-            "--invariant" => self.invariant = Some(named("invariant", v()?, Inv::parse)?),
             "--out" => self.out = Some(v()?.to_string()),
             _ => return Err(format!("unknown option `{flag}`")),
         }
@@ -246,25 +241,6 @@ fn cmd_sweep(o: &Opts) -> Result<ExitCode, String> {
     Ok(verdict(result.0.is_empty()))
 }
 
-fn cmd_shrink(o: &Opts) -> Result<ExitCode, String> {
-    let sc = o.generated()?;
-    let failing = check(&default_set(o.require_floor), &simulate(&o.cfg, &sc)).failing();
-    let inv = match o.invariant.or(failing.first().copied()) {
-        None => return Err("this seed does not fail any invariant; nothing to shrink".into()),
-        Some(inv) if !failing.contains(&inv) => {
-            return Err(format!(
-                "seed {} does not fail {}; it fails {failing:?}",
-                o.seed,
-                inv.id()
-            ))
-        }
-        Some(inv) => inv,
-    };
-    println!("shrink {}", o.describe());
-    print_minimal(o, &sc, inv);
-    Ok(ExitCode::SUCCESS)
-}
-
 fn cmd_check(o: &Opts) -> Result<ExitCode, String> {
     let path = match o.positional.as_slice() {
         [path] => path,
@@ -320,7 +296,6 @@ fn main() -> ExitCode {
         }
         "run" => cmd_run(&o),
         "sweep" => cmd_sweep(&o),
-        "shrink" => cmd_shrink(&o),
         "check" => cmd_check(&o),
         "report" => cmd_report(&o),
         "bugs" => Ok(cmd_bugs()),

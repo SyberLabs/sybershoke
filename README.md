@@ -71,10 +71,9 @@ format ([spec](docs/DESIGN.md#history-format)) and run `shoke check FILE`.
   scale-to-zero host goes cold (120 s), the traffic pattern, the fault windows and the provider
   latencies. One change moves a count by up to eight times (`redteam/sensitivity.sh`). Only
   "caught" versus "not caught" survives.
-- **The RISE Worker adapter** (`adapters/rise-worker/`) runs the real Worker source against
-  recorded Jev answers through the fault proxy. `adapters/rise-worker/check.sh /path/to/RISE` is the
-  phase 2 exit test; [results](docs/ADAPTER-RISE.md). It needs a RISE checkout and Node 22, so CI
-  does not run it.
+- **The RISE Worker adapter** ran the real Worker source against recorded Jev answers through the
+  fault proxy; [results](docs/ADAPTER-RISE.md). RISE has since retired that Worker route, and the
+  adapter was removed on 2026-12-07. It is kept at tag `archive/rise-adapter-2026-12-07`.
 - **Not built yet:** the static trace page, and a Kev adapter. Kev is deferred by the owner:
   recording Kev's answers needs a Modal GPU deployment (RISE's Deploy Kev workflow), not authorized
   yet.
