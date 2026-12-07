@@ -28,8 +28,10 @@ Phase 2 status is at the end.
 
 Severity: **Critical** changes what a headline number means; **High** makes a stated result
 wrong or unsupported; **Medium** gives a wrong PASS on some input; **Low** is cosmetic or a
-reproducibility nit. Evidence commands run from the repository root; `examples/redteam.rs` is the
-probe and `redteam/` holds its inputs (`cargo run --release --example redteam -- MODE`).
+reproducibility nit. Evidence commands run from the repository root; `redteam/` holds the inputs.
+The phase 1 probe (`examples/redteam.rs`, `cargo run --release --example redteam -- MODE`) was
+retired on 2026-12-07 once every finding was fixed; its mode commands below are historical and the
+probe is kept at tag `archive/redteam-probe-2026-12-07`.
 
 ### R1. Critical: I3 only catches a cached fallback when the cache says it was a fallback
 
@@ -238,9 +240,8 @@ provider was called, nothing was published or pushed, and no maintainer was cont
 ## Phase 2: what was fixed
 
 Each fix has a regression test that fails on the zip's code and passes now. Tests went from 76 to
-89. Every number in this document is reproduced by `redteam/sensitivity.sh`, `redteam/search.sh` or
-the `redteam` probe (`cargo run --release --example redteam -- MODE`) on the
-current tree. The one exception is a "before" figure, which needs the zip.
+89. Every number in this document is reproduced by `redteam/sensitivity.sh` or `redteam/search.sh`
+on the current tree, or was reproduced by the retired `redteam` probe (see above). The one exception is a "before" figure, which needs the zip.
 
 | Finding | Fix | Regression test |
 |---|---|---|

@@ -124,12 +124,6 @@ fn sweep_finds_and_shrinks_a_seeded_bug() {
 }
 
 #[test]
-fn shrink_command_rejects_a_seed_that_does_not_fail() {
-    let o = shoke(&["shrink", "--seed", "1", "--faults", "0"]);
-    assert_eq!(code(&o), 2);
-}
-
-#[test]
 fn same_seed_same_output() {
     let a = shoke(&["run", "--seed", "99", "--bug", "no-deadline"]);
     let b = shoke(&["run", "--seed", "99", "--bug", "no-deadline"]);

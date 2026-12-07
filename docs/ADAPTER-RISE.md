@@ -1,5 +1,10 @@
 # Phase 2: the RISE Worker adapter
 
+> **Archived 2026-12-07.** The adapter was removed from this repo and is kept at tag
+> `archive/rise-adapter-2026-12-07` (restore with `git checkout 03acc05 -- adapters`). RISE has
+> retired `/api/jev-recommend`, so these results describe RISE `082b3fa` and cannot be rerun
+> against RISE `main`.
+
 The first target that is not a model. `adapters/rise-worker/` runs the **real** RISE Worker source
 (`worker/jev-recommend.mjs`, `handleJevRecommend`) in Node, with a fault proxy in place of the
 provider and in-memory stand-ins for Redis and Neon. It writes a `shoke-history/v1` file that
