@@ -112,3 +112,25 @@ The owner approved every listed cut. Branch `claude/simplify-round2` from `main`
 - Verified: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` (Rust 1.97 and
   1.100), `cargo test --workspace` (86 pass; 87 minus the removed shrink-command test) and
   `scripts/report.sh --check`.
+
+## Round 3 (2026-12-08)
+
+Goal: collapse structure, not features. **No code changed this round; nothing was found to collapse.**
+
+- Duplicate scan (`jscpd --min-lines 5` over `src`, `tests`, `redteam`, `scripts`): 0 clones.
+- Each module has one job and one caller path (history format, invariants, simulator, faults,
+  provider, workload, campaign, shrink, report, CLI). No trait, registry or wrapper with a single
+  implementation is left; the CLI tests already share `shoke()`/`golden()`/`code()` helpers.
+- `Opts::set` (lizard CC 30) is still one match arm per flag, which is the table form.
+- Code LOC (same command): 4,025 -> 4,025; 5,257 -> 4,025 vs. the original (**1.31x**).
+- Verified: `cargo test --workspace` passes on `main` @ `b924ace` (86 tests).
+
+**Still short of 2x (2,629 lines).** The rest is product. Candidates for the owner, with sizes:
+
+| Candidate | Lines | Note |
+| --- | ---: | --- |
+| Campaigns and their report (`campaign.rs`, `report.rs`, `scripts/report.sh`, `REPORT.md` check) | 362 | `shoke sweep` and the published REPORT.md go. |
+| Fault-list shrinking (`shrink.rs`, `sweep --shrink`) | 217 | Failing seeds are no longer minimised. |
+| Red-team scripts (`redteam/*.sh`, `worker-oracle.mjs`) | 91 | Evidence scripts for `docs/REDTEAM.md`. |
+
+All three reach 3,355 lines (1.57x). 2x would also need the simulator or the invariant set cut down.
